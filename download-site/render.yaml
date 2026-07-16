@@ -1,0 +1,54 @@
+databases:
+  - name: downloadsite-mysql
+    databaseName: downloadsite
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: download-site-laravel
+    plan: free
+    region: singapore
+    buildCommand: |
+      composer install --no-dev --optimize-autoloader
+      php artisan key:generate
+      php artisan optimize
+    startCommand: php artisan serve --host=0.0.0.0 --port=$PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_URL
+        fromService:
+          type: web
+          name: download-site-laravel
+          property: url
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        fromDatabase:
+          name: downloadsite-mysql
+          property: hostname
+      - key: DB_PORT
+        fromDatabase:
+          name: downloadsite-mysql
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: downloadsite-mysql
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: downloadsite-mysql
+          property: username
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: downloadsite-mysql
+          property: password
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: database
